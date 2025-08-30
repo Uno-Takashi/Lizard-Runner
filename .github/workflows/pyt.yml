@@ -8,6 +8,10 @@ on:
     branches:
       - main
       - develop
+
+permissions:
+  contents: read
+
 jobs:
   pyt:
     runs-on: ubuntu-latest
