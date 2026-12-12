@@ -8,27 +8,29 @@ on:
     branches:
       - main
       - develop
+
+permissions:
+  contents: read
+
 jobs:
   pyt:
     runs-on: ubuntu-latest
     steps:
-      - name: install utils
-        run: |
-          sudo apt-get update
-          sudo apt-get install moreutils -y
-      - uses: actions/setup-python@v3
+      - name: Checkout
+        uses: actions/checkout@v7
         with:
-          python-version: "3.9"
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
       - name: install python-taint
         run: pip install python-taint
-      - name: Checkout
-        uses: actions/checkout@v3
       - name: run pyt
         run: |
           pyt -o pyt.txt ./
       - name: Archive pyt log
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: pyt-report
           path: ./pyt.txt

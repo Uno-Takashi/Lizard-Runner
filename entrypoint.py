@@ -1,4 +1,5 @@
 import argparse
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -67,7 +68,7 @@ if args.language != "":
     args_languages: list = args.language.split()
     for language in args_languages:
         if language in language_list:
-            lizard_args.extend(["--language", language])
+            lizard_args.extend(["--languages", language])
         else:
             raise ValueError("Not present in the list of available languages.")
 
@@ -97,7 +98,7 @@ if args.warnings_only.lower() == "true":
     lizard_args.append("--warnings_only")
 
 if args.warning_msvs.lower() == "true":
-    lizard_args.append("--warning_msvs")
+    lizard_args.append("--warning-msvs")
 
 lizard_args.extend(["--ignore_warnings", args.ignore_warnings])
 
@@ -114,8 +115,11 @@ if args.xml.lower() == "true":
 if args.html.lower() == "true":
     lizard_args.append("--html")
 
+if args.modified.lower() == "true":
+    lizard_args.append("--modified")
+
 if args.extension != "":
-    lizard_args.append(["-E" + surround_double_quotes(args.extension)])
+    lizard_args.append("-E" + surround_double_quotes(args.extension))
 
 if args.sort != "":
     lizard_args.extend(["--sort", args.sort])
@@ -136,7 +140,8 @@ lizard_args.extend(lizard_paths)
 
 command = list(map(str, lizard_args))
 
-print("\033[32m" + "Succes Validation" + "\033[0m")
+print("\033[32m" + "Success Validation" + "\033[0m")
+print("::endgroup::")
 
 print("::group::RunningLizard")
 print(" ".join(command))
@@ -151,12 +156,24 @@ result = subprocess.run(
 )
 print(result.stdout)
 print(result.stderr)
+print("::endgroup::")
 
 with open(args.cli_output_file, mode="w") as f:
     f.write(result.stdout)
 
-print("::set-output name=cli_output_path::" + str(args.cli_output_file))
+
+
+def set_output(name: str, value: str):
+    github_output = os.environ.get("GITHUB_OUTPUT")
+    if github_output:
+        with open(github_output, mode="a", encoding="utf-8") as f:
+            f.write(f"{name}={value}\n")
+    else:
+        print(f"{name}={value}")
+
+
+set_output("cli_output_path", str(args.cli_output_file))
 if output_file_flag:
-    print("::set-output name=result_output_path::" + str(output_file_path))
+    set_output("result_output_path", str(output_file_path))
 
 sys.exit(result.returncode)

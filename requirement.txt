@@ -1,2 +1,2 @@
-jinja2==3.1.4
-lizard==1.17.10
+jinja2==3.1.6
+lizard==1.26.1

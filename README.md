@@ -45,7 +45,7 @@ jobs:
   lizard:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - name: Lizard Runner
         uses: Uno-Takashi/Lizard-Runner@v3
 ```
@@ -115,7 +115,7 @@ The paths to the two files are output. The following outputs can be accessed via
 |       **Name**       |                                  **Description**                                 |
 |:--------------------:|:--------------------------------------------------------------------------------:|
 | `cli_output_path`    | The path to the file where the output result of cli is saved when lizard is run. |
-| `result_output_path` | Output only if "input_file" is given. lizard's output_file path.                 |
+| `result_output_path` | Output only if "output_file" is given. lizard's output_file path.                 |
 
 ### See outputs
 
@@ -126,13 +126,13 @@ If the outputs is referenced in a later Action, it will look like this
         uses: Uno-Takashi/Lizard-Runner@v3
         id: lizard
         with:
-            input_file: "lizard_output.xml"
+            output_file: "lizard_output.xml"
       - name: Get result_output_file
         run: echo -e "${{ steps.lizard.outputs.result_output_path }}"
       - name: Get cli_output_file
         run: echo -e "${{ steps.lizard.outputs.cli_output_path }}"
       - name: Archive lizard log
-        uses: actions/upload-artifact@v2
+        uses: actions/upload-artifact@v7
         with:
           name: "lizard_cli_output"
           path: "${{ steps.lizard.outputs.cli_output_path }}"

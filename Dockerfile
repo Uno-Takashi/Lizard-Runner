@@ -1,13 +1,13 @@
-FROM python:3.9
+FROM python:3.14-slim
 
-ENV PYTHONDONTWRITEBYTECODE 1
-ENV PYTHONUNBUFFERED 1
-ENV DEBCONF_NOWARNINGS yes
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1
+ENV DEBCONF_NOWARNINGS=yes
 
-ADD requirement.txt /requirement.txt
-RUN pip install -r requirement.txt
+COPY requirement.txt /requirement.txt
+RUN pip install --no-cache-dir -r /requirement.txt
 
-ADD entrypoint.py /lib/entrypoint.py
-RUN chmod +x /lib/entrypoint.py
+COPY entrypoint.py /lib/entrypoint.py
 
-ENTRYPOINT ["python","/lib/entrypoint.py"]
+ENTRYPOINT ["python", "/lib/entrypoint.py"]
