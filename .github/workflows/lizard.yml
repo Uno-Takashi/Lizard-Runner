@@ -67,9 +67,11 @@ jobs:
         env:
           CLI_OUTPUT_PATH: ${{ steps.lizard.outputs.cli_output_path }}
           RESULT_OUTPUT_PATH: ${{ steps.lizard.outputs.result_output_path }}
+        # With output_file, lizard writes the report to that file, so the CLI output may be empty.
         run: |
-          test -s "$CLI_OUTPUT_PATH"
+          test -f "$CLI_OUTPUT_PATH"
           test -s "$RESULT_OUTPUT_PATH"
+          grep -qi "<html" "$RESULT_OUTPUT_PATH"
       - name: test-action warnings_only
         uses: ./
         with:
