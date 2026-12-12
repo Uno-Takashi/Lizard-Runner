@@ -1,6 +1,6 @@
 # Lizard Runner
 
-[![pyt](https://github.com/Uno-Takashi/lizard-runner/actions/workflows/pyt.yml/badge.svg?branch=main&event=push)](https://github.com/Uno-Takashi/lizard-runner/actions/workflows/pyt.yml)
+[![CodeQL](https://github.com/Uno-Takashi/lizard-runner/actions/workflows/codeql-analysis.yml/badge.svg?branch=main&event=push)](https://github.com/Uno-Takashi/lizard-runner/actions/workflows/codeql-analysis.yml)
 [![Lizard Runner](https://github.com/Uno-Takashi/lizard-runner/actions/workflows/lizard.yml/badge.svg?branch=main&event=push)](https://github.com/Uno-Takashi/lizard-runner/actions/workflows/lizard.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/Uno-Takashi/lizard-runner/blob/main/LICENSE)
 [![Contributors](https://img.shields.io/github/contributors/Uno-Takashi/lizard-runner)](https://github.com/Uno-Takashi/lizard-runner/graphs/contributors)
@@ -10,7 +10,7 @@
 Lizard Runner is a third-party OSS Github Action for easy execution of [lizard](http://www.lizard.ws/).
 
 - **Rapid Container**
-  - The Lizard Runner employs a lightweight container to achieve build times that are competitive with the combination of actions/setup-python and pip. In most cases, preparation to begin analysis takes less than 30 seconds.
+  - The Lizard Runner employs a lightweight container whose dependencies are installed with [uv](https://docs.astral.sh/uv/) from a lock file, achieving build times that are competitive with the combination of actions/setup-python and pip. In most cases, preparation to begin analysis takes less than 30 seconds.
 - **Easy-to-use variable specification**
   - Wrapping command line arguments allows for more intuitive execution.
 - **Can be embedded in CI**
@@ -145,5 +145,21 @@ If the outputs is referenced in a later Action, it will look like this
 ## ⌨ Development
 
 Develop according to [GitHub flow](https://docs.github.com/en/get-started/quickstart/github-flow)
+
+Dependencies are managed with [uv](https://docs.astral.sh/uv/) (`pyproject.toml` and `uv.lock`).
+
+```sh
+# Install dependencies into .venv
+uv sync
+
+# Run lizard with the locked version
+uv run lizard ./
+
+# Add or update a dependency (updates uv.lock)
+uv add "lizard>=1.26.1"
+uv lock --upgrade-package lizard
+```
+
+The Docker image installs the locked dependencies with `uv sync --locked`, so commit `uv.lock` together with any change to `pyproject.toml`.
 
 If you have any questions, feel free to ask in the [Q&A](https://github.com/Uno-Takashi/lizard-runner/discussions/new?category=q-a)
