@@ -10,13 +10,18 @@ on:
       - main
       - develop
 
+permissions:
+  contents: read
+
 jobs:
   lizard:
     runs-on: ubuntu-latest
     name: test-action
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: test-action
         uses: ./
         id: lizard
@@ -24,11 +29,58 @@ jobs:
           path: "./"
           language: "python"
       - name: Get result_output_file
-        run: echo -e "${{ steps.lizard.outputs.result_output_path }}"
+        env:
+          RESULT_OUTPUT_PATH: ${{ steps.lizard.outputs.result_output_path }}
+        run: echo "$RESULT_OUTPUT_PATH"
       - name: Get cli_output_file
-        run: echo -e "${{ steps.lizard.outputs.cli_output_path }}"
+        env:
+          CLI_OUTPUT_PATH: ${{ steps.lizard.outputs.cli_output_path }}
+        run: echo "$CLI_OUTPUT_PATH"
       - name: Archive lizard log
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: "lizard_cli_output"
           path: "${{ steps.lizard.outputs.cli_output_path }}"
+
+  lizard-options:
+    runs-on: ubuntu-latest
+    name: test-action-options
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: test-action with options
+        uses: ./
+        id: lizard
+        with:
+          path: "./"
+          language: "python"
+          verbose: "true"
+          modified: "true"
+          extension: "NS"
+          sort: "cyclomatic_complexity"
+          exclude: "./.github/*"
+          output_file: "lizard_report.html"
+          html: "true"
+      - name: Check outputs
+        env:
+          CLI_OUTPUT_PATH: ${{ steps.lizard.outputs.cli_output_path }}
+          RESULT_OUTPUT_PATH: ${{ steps.lizard.outputs.result_output_path }}
+        # With output_file, lizard writes the report to that file, so the CLI output may be empty.
+        run: |
+          test -f "$CLI_OUTPUT_PATH"
+          test -s "$RESULT_OUTPUT_PATH"
+          grep -qi "<html" "$RESULT_OUTPUT_PATH"
+      - name: test-action warnings_only
+        uses: ./
+        with:
+          path: "./"
+          language: "python"
+          warnings_only: "true"
+      - name: test-action warning_msvs
+        uses: ./
+        with:
+          path: "./"
+          language: "python"
+          warning_msvs: "true"
